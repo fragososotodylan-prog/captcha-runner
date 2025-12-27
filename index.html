@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Captcha Runner</title>
+<style>
+  body {
+    font-family: Arial, sans-serif;
+    background: #111;
+    color: white;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+  }
+
+  .game {
+    width: 320px;
+    background: #222;
+    padding: 10px;
+    border-radius: 10px;
+    text-align: center;
+  }
+
+  h2 {
+    margin: 5px 0;
+  }
+
+  .score {
+    margin-bottom: 10px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+
+  .cell {
+    height: 90px;
+    background: #333;
+    font-size: 40px;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    cursor: pointer;
+    border-radius: 8px;
+  }
+
+  .cell:hover {
+    background: #444;
+  }
+
+  button {
+    margin-top: 10px;
+    width: 100%;
+    padding: 8px;
+    font-size: 16px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+
+<div class="game">
+  <h2>🤖 Captcha Runner</h2>
+  <div class="score">Puntos: <span id="score">0</span></div>
+
+  <div class="grid" id="grid"></div>
+
+  <button onclick="startGame()">Reiniciar</button>
+</div>
+
+<script>
+  const grid = document.getElementById("grid");
+  const scoreText = document.getElementById("score");
+  let score = 0;
+  let gameOver = false;
+
+  function startGame() {
+    score = 0;
+    gameOver = false;
+    scoreText.textContent = score;
+    grid.innerHTML = "";
+    for (let i = 0; i < 9; i++) {
+      const cell = document.createElement("div");
+      cell.className = "cell";
+      cell.onclick = () => clickCell(cell);
+      grid.appendChild(cell);
+    }
+    spawn();
+  }
+
+  function spawn() {
+    if (gameOver) return;
+
+    document.querySelectorAll(".cell").forEach(c => c.textContent = "");
+
+    const index = Math.floor(Math.random() * 9);
+    const isRobot = Math.random() < 0.35;
+
+    const cell = grid.children[index];
+    cell.textContent = isRobot ? "🤖" : "🧑‍🦱";
+    cell.dataset.type = isRobot ? "robot" : "human";
+
+    setTimeout(spawn, 900);
+  }
+
+  function clickCell(cell) {
+    if (!cell.dataset.type || gameOver) return;
+
+    if (cell.dataset.type === "robot") {
+      gameOver = true;
+      alert("💀 GAME OVER\n\nTocaste un robot");
+    } else {
+      score++;
+      scoreText.textContent = score;
+    }
+
+    cell.textContent = "";
+    cell.dataset.type = "";
+  }
+
+  startGame();
+</script>
+
+</body>
+</html>
